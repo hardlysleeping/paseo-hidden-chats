@@ -1,0 +1,14 @@
+{
+  "id": "paseo-hidden-chats",
+  "name": "Hidden Chats",
+  "description": "Hide chats from the sidebar, bring them back with a three-state eye, and lock the eye behind a PIN.",
+  "icon": "assets/icon.png",
+  "media": [
+    "assets/menu.png",
+    "assets/mixed.png",
+    "assets/hidden-only.png"
+  ],
+  "requirements": {
+    "paseo": ">=0.22.4"
+  }
+}
