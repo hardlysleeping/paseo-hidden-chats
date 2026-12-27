@@ -40,16 +40,16 @@ export function HiddenChatsSettingsScreen({ theme }: PluginSurfaceProps) {
     toast.show(pending ? "PIN saved" : "PIN cleared", { durationMs: 1600 });
   }, [pinState, pinReady, pending, toast]);
 
-  const eyeHint = useMemo(() => {
-    if (viewState.status !== "ready") return "…";
-    const locked = viewState.values.locked;
-    return `${VIEW_LABELS[viewState.values.view]} on this device · lock ${locked ? "engaged" : "open"}`;
-  }, [viewState]);
+  const visibilityHint = useMemo(() => {
+    if (viewState.status !== "ready" || pinState.status !== "ready") return "…";
+    const locked = isLocked(viewState.values, pinState.values.pin);
+    return VIEW_LABELS[locked ? "hidden" : viewState.values.view];
+  }, [viewState, pinState]);
 
   const lockHint = useMemo(() => {
     if (viewState.status !== "ready" || pinState.status !== "ready") return "…";
-    if (!isLocked(viewState.values, pinState.values.pin)) return "Open — the eye is shown";
-    return "Locked — the eye is hidden until the PIN is entered";
+    if (!isLocked(viewState.values, pinState.values.pin)) return "Unlocked";
+    return "Locked. Enter your PIN to use the visibility toggle.";
   }, [viewState, pinState]);
 
   return (
@@ -60,7 +60,7 @@ export function HiddenChatsSettingsScreen({ theme }: PluginSurfaceProps) {
             <>
               <SettingsInput
                 label="PIN"
-                hint="Plain text, asked when unlocking the eye on this host. Empty means no PIN, so the lock can't be opened."
+                hint="The host stores your PIN in plain text. Clear it and save to turn off the lock."
                 initialValue={pinState.values.pin}
                 placeholder="Type a PIN"
                 onChangeText={setDraft}
@@ -106,9 +106,9 @@ export function HiddenChatsSettingsScreen({ theme }: PluginSurfaceProps) {
               hint="Choose Hidden Chats in Settings → Sidebar → Sidebar view. Long press a chat to hide or show it. The default sidebar shows all chats, even when locked."
             />
           ) : null}
-          <SettingsRow label="Eye" hint={eyeHint} />
+          <SettingsRow label="Chat visibility" hint={visibilityHint} />
           <SettingsRow label="Lock" hint={lockHint} />
-          <SettingsRow label="Hidden chats" hint={`${hiddenChats.length} tagged hidden`} />
+          <SettingsRow label="Hidden chats" hint={String(hiddenChats.length)} />
         </SettingsCard>
       </SettingsSection>
     </View>

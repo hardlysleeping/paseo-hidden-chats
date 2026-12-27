@@ -20,7 +20,7 @@ export default function contribute(client: PluginClientContext) {
       ? client.addSidebarView({
           id: MOBILE_VIEW_ID,
           title: "Hidden Chats",
-          description: "Long press a workspace to hide or show it. Find the eye and lock in More.",
+          description: "Long press a workspace to hide or show it. Open More for the visibility toggle and PIN lock.",
           Component: MobileSidebar,
         })
       : client.addWorkspaceRowBadgeItem({
@@ -29,8 +29,8 @@ export default function contribute(client: PluginClientContext) {
           icon: { svg: EYE_SVG.hidden },
           Component: HiddenRowBadge,
         }),
-    client.addSidebarFooterIcon({ id: "eye", title: "Hidden chats eye", Component: EyeFooterItem }),
-    client.addSidebarFooterIcon({ id: "lock", title: "Hidden chats lock", Component: LockFooterItem }),
+    client.addSidebarFooterIcon({ id: "eye", title: "Chat visibility toggle", Component: EyeFooterItem }),
+    client.addSidebarFooterIcon({ id: "lock", title: "Hidden chats PIN lock", Component: LockFooterItem }),
     client.addCommandCenterItem({
       id: "settings",
       title: "Hidden chats: settings",

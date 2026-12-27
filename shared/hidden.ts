@@ -6,9 +6,9 @@ export const HIDDEN_VIEWS = ["hidden", "revealed", "only"] as const;
 export type HiddenView = (typeof HIDDEN_VIEWS)[number];
 
 export const VIEW_LABELS: Record<HiddenView, string> = {
-  hidden: "No hidden",
-  revealed: "Mixed",
-  only: "Hidden only",
+  hidden: "Exclude hidden chats",
+  revealed: "All chats",
+  only: "Hidden chats only",
 };
 
 /** The settings screen id, for opening it from the popover or Command Center. */

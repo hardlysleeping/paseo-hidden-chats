@@ -80,7 +80,7 @@ if (TEST_PLATFORM !== "web")
     });
     afterAll(() => plugin.cleanup());
 
-    test("the eye filters live tags and the PIN blocks revealing them", async () => {
+    test("the visibility toggle filters live tags and the PIN blocks revealing them", async () => {
       const openPopover = jest.fn();
       const tree = () => (
         <>
@@ -92,7 +92,7 @@ if (TEST_PLATFORM !== "web")
       const { rerender, getByText } = render(tree());
       expect(screen.queryByText("Private")).toBeNull();
       for (const mode of ["revealed", "only", "hidden", "revealed"]) {
-        await act(async () => fireEvent.press(screen.getByLabelText(/^Hidden chats:/)));
+        await act(async () => fireEvent.press(screen.getByLabelText(/^Chat visibility:/)));
         rerender(tree());
         expect(mockSettings.view.values.view).toBe(mode);
         expect(!!screen.queryByText("Private")).toBe(mode !== "hidden");
@@ -100,7 +100,7 @@ if (TEST_PLATFORM !== "web")
       }
       await act(async () => fireEvent.press(screen.getByLabelText("Lock hidden chats")));
       rerender(tree());
-      expect(screen.queryByLabelText(/^Hidden chats:/)).toBeNull();
+      expect(screen.queryByLabelText(/^Chat visibility:/)).toBeNull();
       expect(screen.queryByText("Private")).toBeNull();
       fireEvent.press(screen.getByLabelText("Unlock hidden chats"));
       const Popover = openPopover.mock.calls[0][0];
@@ -151,7 +151,7 @@ if (TEST_PLATFORM !== "web")
       expect(screen.queryByText("Private")).toBeNull();
     });
 
-    test("the default phone sidebar offers no misleading lock or eye", () => {
+    test("the default phone sidebar offers no misleading lock or visibility toggle", () => {
       plugin.sidebarView.isActive.mockReturnValue(false);
       const { toJSON } = render(
         <>

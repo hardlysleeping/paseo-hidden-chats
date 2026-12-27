@@ -36,6 +36,6 @@
     "zod": "^4.4.3"
   },
   "type": "module",
-  "description": "Paseo plugin: hide chats from the sidebar with a three-state eye and a PIN lock.",
+  "description": "Hide chats from the sidebar without archiving them and optionally lock the visibility toggle with a PIN.",
   "license": "MIT"
 }

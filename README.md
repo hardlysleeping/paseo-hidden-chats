@@ -1,13 +1,26 @@
 # Hidden Chats
 
-Hide workspaces without archiving them. Hidden tags sync through the Paseo host. Each device keeps its own view and lock state.
+Hide chats from the sidebar without archiving or deleting them. When you hide or restore a chat, the change syncs across devices connected to the same Paseo host.
 
-- **Desktop and web** — Right-click a workspace and choose **Hide chat** or **Show chat**.
-- **iOS and Android** — Select **Settings → Sidebar → Sidebar view → Hidden Chats** on each device. Tap to open a workspace. Long press to hide it or remove its hidden tag.
-- **Eye** — Cycle through No hidden, Mixed, and Hidden only. On phones, look in the sidebar’s **More** menu. To restore a chat, switch to Mixed or Hidden only and long press it.
-- **Lock** — Set a PIN under **Settings → Plugins → Hidden Chats**, then press the padlock. Unlocking restores the previous view.
+## Hide or restore a chat
 
-The PIN is stored in plain text on the host. It controls the eye only. Switching to the default phone sidebar shows all chats, even when locked.
+**Desktop and web** — Right-click a workspace and choose **Hide chat**. To restore it, switch to **Hidden chats only**, right-click the workspace and choose **Show chat**.
+
+**iOS and Android** — On each device, select **Settings → Sidebar → Sidebar view → Hidden Chats**. Tap a workspace to open it or long press to hide it. To restore it, switch to **Hidden chats only** and long press it again.
+
+## Choose which chats appear
+
+Use the **visibility toggle** (eye icon) in the sidebar footer or the **More** menu on phones. Each press switches to the next view.
+
+- **Exclude hidden chats** keeps hidden chats out of the list. This is the default.
+- **All chats** includes every chat and marks hidden ones with a **Hidden** label.
+- **Hidden chats only** shows just the chats you’ve hidden.
+
+## Optional PIN lock
+
+Set a PIN in **Settings → Plugins → Hidden Chats**. Press the padlock to exclude hidden chats and hide the visibility toggle on this device. Press the padlock again and enter your PIN to restore your previous view.
+
+The PIN only locks the sidebar filter. Anyone with access to Paseo can still open chats elsewhere or switch to the default mobile sidebar. The host stores the PIN in plain text. Clear it and save to turn off the lock.
 
 ## Install
 

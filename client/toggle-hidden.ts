@@ -12,9 +12,9 @@ export function useToggleHidden() {
         await paseo.workspaces.ref(ref).setMetadata({
           [HIDDEN_METADATA_KEY]: wasHidden ? null : true,
         });
-        toast.show(wasHidden ? "Hidden tag removed" : "Chat hidden", { durationMs: 1600 });
+        toast.show(wasHidden ? "Chat restored" : "Chat hidden", { durationMs: 1600 });
       } catch {
-        toast.error(wasHidden ? "Couldn't remove the hidden tag." : "Couldn't hide this chat.");
+        toast.error(wasHidden ? "Couldn't restore this chat." : "Couldn't hide this chat.");
       }
     },
     [paseo, toast],

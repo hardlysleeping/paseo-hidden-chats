@@ -40,7 +40,7 @@ export function EyeFooterItem() {
         toast.error("Couldn't change the hidden chats view.");
         return;
       }
-      toast.show(`Hidden chats: ${VIEW_LABELS[next]}`, { durationMs: 1600 });
+      toast.show(`Chat visibility: ${VIEW_LABELS[next]}`, { durationMs: 1600 });
     },
     [viewState, toast],
   );
@@ -55,7 +55,7 @@ export function EyeFooterItem() {
   const icon = locked ? null : (
     <SidebarFooterIcon
       icon={{ svg: EYE_SVG[doc.view] }}
-      label={`Hidden chats: ${VIEW_LABELS[doc.view]} — press for ${VIEW_LABELS[next]}`}
+      label={`Chat visibility: ${VIEW_LABELS[doc.view]}. Switch to ${VIEW_LABELS[next]}.`}
       active={doc.view === "only"}
       badge={
         hiddenCount > 0
@@ -245,7 +245,7 @@ export function LockPopover({ theme, close }: PluginPopoverProps) {
     return (
       <View style={{ width: 280, padding: 14, gap: 10 }}>
         <Text style={{ color: theme.colors.foreground, fontSize: 13, lineHeight: 18 }}>
-          The lock asks for a PIN. Set one in Hidden chats settings first — plain text, as you type it.
+          Set a PIN in Hidden Chats settings to lock the visibility toggle. The host stores it in plain text.
         </Text>
         <PopButton
           theme={theme}
@@ -264,7 +264,7 @@ export function LockPopover({ theme, close }: PluginPopoverProps) {
     return (
       <View style={{ width: 280, padding: 14, gap: 10 }}>
         <Text style={{ color: theme.colors.foreground, fontSize: 13, lineHeight: 18 }}>
-          Lock the eye? The hidden chats toggle disappears until the PIN is entered.
+          Lock the visibility toggle? Hidden chats will stay out of this sidebar until you unlock it.
         </Text>
         {error ? (
           <Text accessibilityRole="alert" style={{ color: theme.colors.statusDanger, fontSize: 12 }}>
@@ -279,7 +279,7 @@ export function LockPopover({ theme, close }: PluginPopoverProps) {
   return (
     <View style={{ width: 280, padding: 14, gap: 10 }}>
       <Text style={{ color: theme.colors.foreground, fontSize: 13, lineHeight: 18 }}>
-        The eye is locked. Enter the PIN to bring it back.
+        Enter your PIN to unlock the visibility toggle and restore your previous view.
       </Text>
       <TextInput
         value={input}

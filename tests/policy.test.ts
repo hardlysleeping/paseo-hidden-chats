@@ -20,7 +20,7 @@ import { EYE_SVG, LOCK_CLOSED_SVG, LOCK_OPEN_SVG } from "../client/icons.ts";
 
 test("the eye walks no hidden, mixed, hidden only, and back", () => {
   assert.deepEqual([...HIDDEN_VIEWS], ["hidden", "revealed", "only"]);
-  assert.deepEqual(VIEW_LABELS, { hidden: "No hidden", revealed: "Mixed", only: "Hidden only" });
+  assert.deepEqual(VIEW_LABELS, { hidden: "Exclude hidden chats", revealed: "All chats", only: "Hidden chats only" });
   assert.equal(nextView("hidden"), "revealed");
   assert.equal(nextView("revealed"), "only");
   assert.equal(nextView("only"), "hidden");
