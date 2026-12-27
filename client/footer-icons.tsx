@@ -2,11 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { PluginTheme, PluginWorkspaceSnapshot } from "@getpaseo/plugin";
 import type { PluginPopoverProps, PluginSidebarItemProps, WorkspaceRef } from "@getpaseo/plugin/client";
-import { usePaseo, useSettings, useWorkspaces } from "@getpaseo/plugin/client";
+import { useSettings, useWorkspaces } from "@getpaseo/plugin/client";
 import { SidebarFooterIcon, TextInput, useToast } from "@getpaseo/plugin/client/ui";
 import {
-  DEFAULT_VIEW_DOC,
-  HIDDEN_METADATA_KEY,
   type HiddenView,
   SETTINGS_SCREEN_ID,
   VIEW_LABELS,
@@ -21,67 +19,18 @@ import {
 import { pluginClient } from "./context";
 import { EYE_SVG, LOCK_CLOSED_SVG, LOCK_OPEN_SVG } from "./icons";
 import { domKeyOf, setNativeSidebarSource, startNativeSidebarDom } from "./native-sidebar";
+import { useToggleHidden } from "./toggle-hidden";
+import { isMobile, useControlsActive } from "./mobile-sidebar";
 
 const hiddenOnly = (item: PluginWorkspaceSnapshot) => isHiddenMetadata(item.metadata);
 
-/**
- * The eye beside Archived: one click per stop — no hidden, mixed, hidden only. It filters the
- * app's own sidebar (rows carrying the hidden metadata tag are taken out or left in), and the
- * right-click menu on each chat gains "Hide chat"/"Show chat" above the native items.
- */
+/** Paseo puts these same footer actions in More on phones. */
 export function EyeFooterItem() {
   const viewState = useSettings(viewSettings);
   const pinState = useSettings(pinSettings);
   const hiddenChats = useWorkspaces({ where: hiddenOnly });
-  const allChats = useWorkspaces();
-  const paseo = usePaseo();
+  const active = useControlsActive();
   const toast = useToast();
-
-  const doc = viewState.status === "ready" ? viewState.values : DEFAULT_VIEW_DOC;
-  const pin = pinState.status === "ready" ? pinState.values.pin : "";
-  const locked = isLocked(doc, pin);
-  const mode: HiddenView = locked ? "hidden" : doc.view;
-
-  const refsByDomKey = useMemo(() => {
-    const map = new Map<string, WorkspaceRef>();
-    for (const ref of allChats) map.set(domKeyOf(ref), ref);
-    return map;
-  }, [allChats]);
-
-  const hiddenKeys = useMemo(() => {
-    const set = new Set<string>();
-    for (const ref of hiddenChats) set.add(domKeyOf(ref));
-    return set;
-  }, [hiddenChats]);
-
-  const toggleHidden = useCallback(
-    async (domKey: string) => {
-      const ref = refsByDomKey.get(domKey);
-      if (!ref) return;
-      const wasHidden = hiddenKeys.has(domKey);
-      try {
-        await paseo.workspaces.ref(ref).setMetadata({
-          [HIDDEN_METADATA_KEY]: wasHidden ? null : true,
-        });
-        toast.show(wasHidden ? "Hidden tag removed" : "Chat hidden", { durationMs: 1600 });
-      } catch {
-        toast.error(wasHidden ? "Couldn't remove the hidden tag." : "Couldn't hide this chat.");
-      }
-    },
-    [paseo, toast, refsByDomKey, hiddenKeys],
-  );
-
-  useEffect(() => {
-    if (viewState.status !== "ready" || pinState.status !== "ready") return;
-    setNativeSidebarSource({
-      mode,
-      hidden: hiddenKeys,
-      refs: refsByDomKey,
-      toggleHidden: (domKey) => void toggleHidden(domKey),
-    });
-  }, [mode, hiddenKeys, refsByDomKey, toggleHidden, viewState.status, pinState.status]);
-
-  useEffect(() => startNativeSidebarDom(), []);
 
   const press = useCallback(
     async (next: HiddenView) => {
@@ -97,13 +46,16 @@ export function EyeFooterItem() {
   );
 
   if (viewState.status !== "ready" || pinState.status !== "ready") return null;
-  if (locked) return null; // Locked: the hidden toggle disappears until the PIN comes back.
+  if (!active) return null;
+  const doc = viewState.values;
+  const locked = isLocked(doc, pinState.values.pin);
+
   const next = nextView(doc.view);
   const hiddenCount = hiddenChats.length;
-  return (
+  const icon = locked ? null : (
     <SidebarFooterIcon
       icon={{ svg: EYE_SVG[doc.view] }}
-      label={`Hidden chats: ${VIEW_LABELS[doc.view]} — click for ${VIEW_LABELS[next]}`}
+      label={`Hidden chats: ${VIEW_LABELS[doc.view]} — press for ${VIEW_LABELS[next]}`}
       active={doc.view === "only"}
       badge={
         hiddenCount > 0
@@ -117,6 +69,45 @@ export function EyeFooterItem() {
       onPress={() => void press(next)}
     />
   );
+  if (isMobile) return icon;
+  return (
+    <>
+      <DesktopFilter mode={locked ? "hidden" : doc.view} hiddenChats={hiddenChats} />
+      {icon}
+    </>
+  );
+}
+
+function DesktopFilter({ mode, hiddenChats }: { mode: HiddenView; hiddenChats: readonly WorkspaceRef[] }) {
+  const allChats = useWorkspaces();
+  const toggleHidden = useToggleHidden();
+  const refsByDomKey = useMemo(() => {
+    const map = new Map<string, WorkspaceRef>();
+    for (const ref of allChats) map.set(domKeyOf(ref), ref);
+    return map;
+  }, [allChats]);
+
+  const hiddenKeys = useMemo(() => {
+    const set = new Set<string>();
+    for (const ref of hiddenChats) set.add(domKeyOf(ref));
+    return set;
+  }, [hiddenChats]);
+
+  useEffect(() => {
+    setNativeSidebarSource({
+      mode,
+      hidden: hiddenKeys,
+      refs: refsByDomKey,
+      toggleHidden: (domKey) => {
+        const ref = refsByDomKey.get(domKey);
+        if (ref) void toggleHidden(ref, hiddenKeys.has(domKey));
+      },
+    });
+  }, [mode, hiddenKeys, refsByDomKey, toggleHidden]);
+
+  useEffect(() => startNativeSidebarDom(), []);
+
+  return null;
 }
 
 /** The lock beside the eye: when locked the popover asks for the PIN set in settings. */
@@ -125,6 +116,7 @@ export function LockFooterItem({ openPopover }: PluginSidebarItemProps) {
   const pinState = useSettings(pinSettings);
   const toast = useToast();
 
+  const active = useControlsActive();
   const press = useCallback(async () => {
     if (viewState.status !== "ready" || pinState.status !== "ready") return;
     const has = hasPin(pinState.values.pin);
@@ -138,7 +130,7 @@ export function LockFooterItem({ openPopover }: PluginSidebarItemProps) {
     else toast.error("Couldn't lock hidden chats.");
   }, [viewState, pinState, toast, openPopover]);
 
-  if (viewState.status !== "ready" || pinState.status !== "ready") return null;
+  if (!active || viewState.status !== "ready" || pinState.status !== "ready") return null;
   const has = hasPin(pinState.values.pin);
   const locked = isLocked(viewState.values, pinState.values.pin);
   return (
@@ -295,6 +287,7 @@ export function LockPopover({ theme, close }: PluginPopoverProps) {
           setInput(text);
           if (error) setError(null);
         }}
+        secureTextEntry
         placeholder="PIN"
         placeholderTextColor={theme.colors.foregroundMuted}
         autoFocus

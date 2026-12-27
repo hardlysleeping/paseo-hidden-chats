@@ -2,15 +2,21 @@
 
 Hidden Chats tags a chat so the sidebar can put it away without archiving or deleting it. The tag is metadata on the workspace, so it stays with the chat and every client of the host sees the same tag.
 
-An eye button in the sidebar footer walks three states, one press each: No hidden (tagged chats are taken out of the sidebar), Mixed (everything shows and tagged chats carry a quiet Hidden badge), and Hidden only (only tagged chats are shown). Right-click a chat to hide or show it. On the desktop app, the Hide chat or Show chat row sits at the top of the workspace's usual right-click menu, above the app's own items, which stay where they are.
+Press the eye to cycle through **No hidden**, **Mixed**, and **Hidden only**. Mixed shows all workspaces and marks tagged ones as Hidden.
 
-## How it works
+## Desktop and web
 
-Paseo's plugin API has no hook for filtering sidebar rows or adding to the workspace menu, so the desktop client does both in its own page: a small stylesheet hides the tagged rows for the current eye state, and the menu row is added to the open menu in the same style as the native items. The phone apps do not run this layer, so there the tag is stored but the sidebar is not filtered and the menu row does not appear.
+Right-click a workspace and choose **Hide chat** or **Show chat** at the top of its usual menu. The eye and lock are in the sidebar footer.
 
-## Setup
+## iOS and Android
 
-Hiding and filtering need no setup. The lock is optional: set a PIN in Settings, then Plugins, then Hidden Chats. The PIN is stored as plain text in this plugin's host settings. Pressing the padlock in the footer hides the eye and keeps the sidebar at No hidden until the PIN is entered in the padlock's popover. Clearing the PIN turns the lock off.
+Select **Settings → Sidebar → Sidebar view → Hidden Chats** on each device. The plugin replaces the list between Paseo’s header and footer with a list ordered by most recent prompt. Tap a workspace to open it. Long press to hide it. To restore it, use the eye in **More** to switch to Mixed or Hidden only, then long press the workspace again.
+
+## Optional PIN
+
+Set a PIN under **Settings → Plugins → Hidden Chats**. Press the padlock in the footer or **More** to hide the eye and switch to No hidden. Enter the PIN to restore the previous view. Clearing the PIN turns off the lock.
+
+The PIN is stored in plain text in the plugin’s host settings. It only controls the sidebar filter. Anyone with access to Paseo can still open chats elsewhere or switch to the default mobile sidebar to see all workspaces.
 
 ## What it reads and changes
 
@@ -18,4 +24,4 @@ Hiding and filtering need no setup. The lock is optional: set a PIN in Settings,
 - Writes one workspace metadata key, `paseo-hidden-chats.hidden`, when a chat is hidden or shown. That is the only change it makes to your workspaces.
 - The eye position and lock state are device settings, so each client keeps its own.
 - No network requests, no subprocesses, and no files written outside Paseo's plugin storage.
-- Known limits: filtering and the menu row apply to the desktop and web clients only. Because they stand on the app's sidebar markup, a Paseo update that changes that markup can disable them until the plugin is updated.
+- Desktop filtering and menu actions depend on Paseo’s sidebar markup. Changes to that markup may require a plugin update. Mobile uses the official sidebar view API.

@@ -1,6 +1,7 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { setPluginClient } from "./client/context";
 import { EyeFooterItem, LockFooterItem } from "./client/footer-icons";
+import { isMobile, MOBILE_VIEW_ID, MobileSidebar } from "./client/mobile-sidebar";
 import { HiddenRowBadge } from "./client/row-badge";
 import { HiddenChatsSettingsScreen } from "./client/settings-screen";
 import { EYE_SVG } from "./client/icons";
@@ -15,12 +16,19 @@ export default function contribute(client: PluginClientContext) {
       icon: "EyeOff",
       Component: HiddenChatsSettingsScreen,
     }),
-    client.addWorkspaceRowBadgeItem({
-      id: "hidden",
-      title: "Hidden",
-      icon: { svg: EYE_SVG.hidden },
-      Component: HiddenRowBadge,
-    }),
+    isMobile
+      ? client.addSidebarView({
+          id: MOBILE_VIEW_ID,
+          title: "Hidden Chats",
+          description: "Long press a workspace to hide or show it. Find the eye and lock in More.",
+          Component: MobileSidebar,
+        })
+      : client.addWorkspaceRowBadgeItem({
+          id: "hidden",
+          title: "Hidden",
+          icon: { svg: EYE_SVG.hidden },
+          Component: HiddenRowBadge,
+        }),
     client.addSidebarFooterIcon({ id: "eye", title: "Hidden chats eye", Component: EyeFooterItem }),
     client.addSidebarFooterIcon({ id: "lock", title: "Hidden chats lock", Component: LockFooterItem }),
     client.addCommandCenterItem({

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import type { PluginWorkspaceSnapshot } from "@getpaseo/plugin";
 import { useSettings, useWorkspaces, type PluginSurfaceProps } from "@getpaseo/plugin/client";
 import {
@@ -100,6 +100,12 @@ export function HiddenChatsSettingsScreen({ theme }: PluginSurfaceProps) {
       </SettingsSection>
       <SettingsSection title="Hidden chats">
         <SettingsCard>
+          {Platform.OS !== "web" ? (
+            <SettingsRow
+              label="Phone sidebar"
+              hint="Choose Hidden Chats in Settings → Sidebar → Sidebar view. Long press a chat to hide or show it. The default sidebar shows all chats, even when locked."
+            />
+          ) : null}
           <SettingsRow label="Eye" hint={eyeHint} />
           <SettingsRow label="Lock" hint={lockHint} />
           <SettingsRow label="Hidden chats" hint={`${hiddenChats.length} tagged hidden`} />
